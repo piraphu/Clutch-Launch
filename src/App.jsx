@@ -397,7 +397,7 @@ function SetupSettings({ categories, attachments, setAttachments, onBack, setupD
     try {
       const catNames = categories.join(', ');
       const itemList = items.map(i => `${i.item}${i.amount ? ' ('+i.amount+')' : ''}${i.cost ? ' — '+i.cost : ''}${i.source ? ' ['+i.source+']' : ''}`).join('\n');
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await fetch("/api/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           model: "claude-sonnet-4-20250514", max_tokens: 1000,
@@ -756,7 +756,7 @@ function AICoach() {
     setLoading(true); setResp("");
     const contextBlock = ctx ? `\n\nRelevant CLUTCH Steps of Service context for this scenario:\n${ctx}` : "";
     try {
-      const r = await fetch("https://api.anthropic.com/v1/messages", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:400, system: COACH_SYSTEM_PROMPT, messages:[{role:"user",content:`Scenario: ${sc}${contextBlock}\n\nHow should I handle this? Be concise.`}] }) });
+      const r = await fetch("/api/chat", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:400, system: COACH_SYSTEM_PROMPT, messages:[{role:"user",content:`Scenario: ${sc}${contextBlock}\n\nHow should I handle this? Be concise.`}] }) });
       const d = await r.json();
       setResp(d.content?.map(i=>i.text||"").join("\n")||"No response received.");
     } catch { setResp("Couldn't reach the AI coach right now. Try again in a moment."); }
@@ -830,7 +830,7 @@ function Debrief({ data, setData }) {
     if (!transcript.trim()) return;
     setSummarizing(true);
     try {
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
+      const res = await fetch("/api/chat", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           model: "claude-sonnet-4-20250514", max_tokens: 600,
